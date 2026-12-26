@@ -7,7 +7,7 @@ primary_region = "hkg"
 [env]
   PORT = "8080"
   MONITOR_MODE = "continuous"
-  POLL_INTERVAL_MS = "3000"
+  POLL_INTERVAL_MS = "1000"
   TZ = "Asia/Hong_Kong"
 
 [http_service]
