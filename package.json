@@ -1,0 +1,14 @@
+{
+  "name": "keepstyles-stock-monitor",
+  "version": "1.0.0",
+  "description": "24/7 Keepstyles (Shopline) stock monitor with Telegram Bot instant alerts and live web dashboard",
+  "type": "module",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "test": "node --test test/*.test.js"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  }
+}

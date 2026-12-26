@@ -1,0 +1,9 @@
+services:
+  keepstyles-monitor:
+    build: .
+    container_name: keepstyles-stock-monitor
+    restart: unless-stopped
+    env_file:
+      - .env
+    ports:
+      - "8080:8080"

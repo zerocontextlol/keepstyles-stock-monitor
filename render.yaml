@@ -1,0 +1,19 @@
+services:
+  - type: web
+    name: keepstyles-stock-monitor
+    runtime: docker
+    plan: free
+    healthCheckPath: /healthz
+    envVars:
+      - key: MONITOR_MODE
+        value: continuous
+      - key: POLL_INTERVAL_MS
+        value: "3000"
+      - key: TZ
+        value: Asia/Hong_Kong
+      - key: TELEGRAM_BOT_TOKEN
+        sync: false
+      - key: TELEGRAM_CHAT_ID
+        sync: false
+      - key: API_SECRET
+        generateValue: true

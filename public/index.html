@@ -1,0 +1,579 @@
+<!doctype html>
+<html lang="zh-HK">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Keepstyles 補貨即時監控 — 田馥甄《要去什麼地方》</title>
+  <style>
+    :root {
+      --bg: #0b0f17;
+      --card: #131a27;
+      --card-border: #22304a;
+      --text: #eef2ff;
+      --muted: #93a4c3;
+      --green: #22c55e;
+      --green-bg: rgba(34, 197, 94, 0.14);
+      --red: #f43f5e;
+      --red-bg: rgba(244, 63, 94, 0.14);
+      --amber: #f59e0b;
+      --amber-bg: rgba(245, 158, 11, 0.14);
+      --blue: #38bdf8;
+      --blue-bg: rgba(56, 189, 248, 0.14);
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang HK", "Noto Sans TC", sans-serif;
+      background: radial-gradient(circle at top right, #162238 0%, var(--bg) 55%);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 20px 16px 48px;
+    }
+
+    .container {
+      max-width: 960px;
+      margin: 0 auto;
+    }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 1.45rem;
+      letter-spacing: 0.01em;
+    }
+
+    .subtitle {
+      color: var(--muted);
+      font-size: 0.9rem;
+      margin-top: 4px;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      border: 1px solid var(--card-border);
+      background: var(--card);
+    }
+
+    .dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--muted);
+    }
+    .dot.live {
+      background: var(--green);
+      box-shadow: 0 0 10px var(--green);
+      animation: pulse 1.6s infinite;
+    }
+    .dot.paused { background: var(--amber); }
+    .dot.offline { background: var(--red); }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(0.88); }
+    }
+
+    .stats-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .stat-card {
+      background: var(--card);
+      border: 1px solid var(--card-border);
+      border-radius: 14px;
+      padding: 14px 16px;
+    }
+
+    .stat-label {
+      color: var(--muted);
+      font-size: 0.78rem;
+      margin-bottom: 6px;
+    }
+
+    .stat-value {
+      font-size: 1.25rem;
+      font-weight: 700;
+    }
+
+    .items-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 16px;
+      margin-bottom: 18px;
+    }
+
+    .item-card {
+      background: var(--card);
+      border: 1.5px solid var(--card-border);
+      border-radius: 16px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      transition: border-color 0.25s, box-shadow 0.25s;
+    }
+
+    .item-card.in-stock {
+      border-color: var(--green);
+      box-shadow: 0 0 28px rgba(34, 197, 94, 0.22);
+    }
+
+    .item-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    .item-title {
+      font-size: 1.08rem;
+      font-weight: 700;
+      line-height: 1.35;
+    }
+
+    .item-price {
+      color: var(--muted);
+      font-size: 0.88rem;
+      margin-top: 2px;
+    }
+
+    .badge {
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .badge.in_stock { background: var(--green-bg); color: var(--green); }
+    .badge.sold_out { background: var(--red-bg); color: #fb7185; }
+    .badge.pending { background: var(--blue-bg); color: var(--blue); }
+    .badge.error { background: var(--amber-bg); color: var(--amber); }
+
+    .item-meta {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      font-size: 0.84rem;
+      color: var(--muted);
+      background: rgba(255, 255, 255, 0.025);
+      padding: 10px 12px;
+      border-radius: 10px;
+    }
+
+    .item-meta strong {
+      color: var(--text);
+    }
+
+    .buy-btn {
+      display: inline-flex;
+      justify-content: center;
+      align-items: center;
+      gap: 6px;
+      text-decoration: none;
+      padding: 11px 14px;
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: 0.92rem;
+      background: #1e293b;
+      color: var(--text);
+      border: 1px solid var(--card-border);
+      transition: background 0.15s, transform 0.1s;
+    }
+    .buy-btn:hover { background: #293852; }
+    .item-card.in-stock .buy-btn {
+      background: var(--green);
+      color: #052e16;
+      border-color: var(--green);
+    }
+
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--card-border);
+      border-radius: 16px;
+      padding: 16px 18px;
+      margin-bottom: 16px;
+    }
+
+    .panel-title {
+      font-size: 0.95rem;
+      font-weight: 700;
+      margin: 0 0 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+
+    button, select, input[type="password"] {
+      background: #1b2538;
+      color: var(--text);
+      border: 1px solid var(--card-border);
+      border-radius: 10px;
+      padding: 9px 13px;
+      font-size: 0.88rem;
+      cursor: pointer;
+    }
+
+    button:hover { background: #263550; }
+    button.primary { background: #0284c7; border-color: #0284c7; font-weight: 600; }
+    button.primary:hover { background: #0369a1; }
+    button.danger { background: rgba(244, 63, 94, 0.2); border-color: rgba(244, 63, 94, 0.45); color: #fda4af; }
+    button:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    .toggle-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.86rem;
+      color: var(--muted);
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .log-list {
+      max-height: 290px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.8rem;
+    }
+
+    .log-row {
+      padding: 7px 10px;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.025);
+      display: flex;
+      gap: 10px;
+      line-height: 1.4;
+    }
+    .log-row.alert { background: var(--green-bg); color: #86efac; }
+    .log-row.warn { background: var(--amber-bg); color: #fcd34d; }
+    .log-row.error { background: var(--red-bg); color: #fda4af; }
+
+    .log-time { color: var(--muted); white-space: nowrap; }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: #1e293b;
+      border: 1px solid #38bdf8;
+      color: var(--text);
+      padding: 10px 14px;
+      border-radius: 10px;
+      font-size: 0.86rem;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s;
+    }
+    .toast.show { opacity: 1; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <h1>Keepstyles 補貨即時監控</h1>
+        <div class="subtitle">田馥甄《要去什麼地方》2026 周邊 · 帆布包_大（咖啡）＆ 行李吊牌</div>
+      </div>
+      <div class="pill" id="connPill">
+        <span class="dot" id="connDot"></span>
+        <span id="connText">連線中...</span>
+      </div>
+    </header>
+
+    <div class="stats-row">
+      <div class="stat-card">
+        <div class="stat-label">Telegram 通知</div>
+        <div class="stat-value" id="statTelegram">-</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">總檢查次數</div>
+        <div class="stat-value" id="statChecks">0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">檢查頻率</div>
+        <div class="stat-value" id="statInterval">-</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">已發送搶購警報</div>
+        <div class="stat-value" id="statAlerts">0</div>
+      </div>
+    </div>
+
+    <div class="items-grid" id="itemsGrid"></div>
+
+    <div class="panel">
+      <div class="panel-title">
+        <span>控制面板</span>
+        <span id="secretArea" style="display:none;">
+          <input type="password" id="apiSecretInput" placeholder="輸入 API_SECRET" style="width:170px;padding:6px 10px;font-size:0.8rem;" />
+        </span>
+      </div>
+      <div class="controls">
+        <button class="primary" id="btnCheckNow">⚡ 立即檢查</button>
+        <button id="btnTogglePause">⏸ 暫停監控</button>
+        <button id="btnTestTg">📨 測試 Telegram 通知</button>
+        <select id="intervalSelect" title="檢查間隔">
+          <option value="2000">每 2 秒（極速）</option>
+          <option value="3000" selected>每 3 秒（推薦）</option>
+          <option value="5000">每 5 秒（穩陣）</option>
+          <option value="10000">每 10 秒（保守）</option>
+        </select>
+        <label class="toggle-label">
+          <input type="checkbox" id="soundToggle" />
+          🔊 瀏覽器響鈴提示
+        </label>
+        <label class="toggle-label">
+          <input type="checkbox" id="autoOpenToggle" />
+          🚀 有貨自動彈出商品頁
+        </label>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-title">
+        <span>即時監控紀錄</span>
+        <span style="color:var(--muted);font-size:0.78rem;" id="uptimeLabel"></span>
+      </div>
+      <div class="log-list" id="logList"></div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    let latestSnapshot = null;
+    const prevStockMap = new Map();
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      setTimeout(() => el.classList.remove('show'), 3200);
+    }
+
+    function formatHkt(iso) {
+      if (!iso) return '-';
+      try {
+        return new Intl.DateTimeFormat('zh-HK', {
+          timeZone: 'Asia/Hong_Kong',
+          hour12: false,
+          month: '2-digit',
+          day: '2-digit',
+          hour: '2-digit',
+          minute: '2-digit',
+          second: '2-digit',
+        }).format(new Date(iso));
+      } catch {
+        return iso;
+      }
+    }
+
+    function formatUptime(sec) {
+      const h = Math.floor(sec / 3600);
+      const m = Math.floor((sec % 3600) / 60);
+      const s = sec % 60;
+      return `已運行 ${h}h ${m}m ${s}s`;
+    }
+
+    function playAlarmSound() {
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        const ctx = new AudioCtx();
+        const notes = [880, 1175, 1397, 1760];
+        notes.forEach((freq, idx) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.value = freq;
+          gain.gain.setValueAtTime(0.25, ctx.currentTime + idx * 0.12);
+          gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + idx * 0.12 + 0.35);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(ctx.currentTime + idx * 0.12);
+          osc.stop(ctx.currentTime + idx * 0.12 + 0.36);
+        });
+      } catch {}
+    }
+
+    function getHeaders() {
+      const headers = { 'Content-Type': 'application/json' };
+      const secret = document.getElementById('apiSecretInput').value.trim();
+      if (secret) headers['x-api-secret'] = secret;
+      return headers;
+    }
+
+    function statusLabel(status) {
+      if (status === 'in_stock') return '🟢 有貨！快搶';
+      if (status === 'sold_out') return '🔴 售完';
+      if (status === 'error') return '⚠️ 連線異常';
+      return '⏳ 檢查中';
+    }
+
+    function renderSnapshot(snap) {
+      latestSnapshot = snap;
+
+      if (snap.requiresSecret) {
+        document.getElementById('secretArea').style.display = 'inline-block';
+      }
+
+      const dot = document.getElementById('connDot');
+      const connText = document.getElementById('connText');
+      if (snap.paused) {
+        dot.className = 'dot paused';
+        connText.textContent = '已暫停';
+      } else {
+        dot.className = 'dot live';
+        connText.textContent = snap.monitorMode === 'cron' ? '雲端排程模式' : '即時監控中';
+      }
+
+      document.getElementById('statTelegram').textContent = snap.telegramConfigured ? '✅ 已連線' : '⚠️ 未設定';
+      document.getElementById('statChecks').textContent = snap.totalChecks.toLocaleString();
+      const effSec = (snap.effectiveIntervalMs / 1000).toFixed(1);
+      document.getElementById('statInterval').textContent =
+        snap.backoffMs > 0 ? `${effSec}s (限流退避)` : `每 ${effSec} 秒`;
+      document.getElementById('statAlerts').textContent = String(snap.totalAlertsSent);
+      document.getElementById('uptimeLabel').textContent = formatUptime(snap.uptimeSeconds || 0);
+
+      const pauseBtn = document.getElementById('btnTogglePause');
+      pauseBtn.textContent = snap.paused ? '▶️ 繼續監控' : '⏸ 暫停監控';
+
+      const sel = document.getElementById('intervalSelect');
+      if ([...sel.options].some((o) => Number(o.value) === snap.pollIntervalMs)) {
+        sel.value = String(snap.pollIntervalMs);
+      }
+
+      const grid = document.getElementById('itemsGrid');
+      grid.innerHTML = '';
+
+      for (const item of snap.items) {
+        const wasInStock = prevStockMap.get(item.id) === true;
+        if (!wasInStock && item.inStock) {
+          if (document.getElementById('soundToggle').checked) playAlarmSound();
+          if (document.getElementById('autoOpenToggle').checked) window.open(item.productUrl, '_blank');
+        }
+        prevStockMap.set(item.id, item.inStock);
+
+        const card = document.createElement('div');
+        card.className = `item-card ${item.inStock ? 'in-stock' : ''}`;
+        card.innerHTML = `
+          <div class="item-top">
+            <div>
+              <div class="item-title">${item.name}</div>
+              <div class="item-price">${item.price}</div>
+            </div>
+            <span class="badge ${item.status}">${statusLabel(item.status)}</span>
+          </div>
+          <div class="item-meta">
+            <div>庫存數量：<strong>${item.unlimited ? '不限量' : item.quantity}</strong></div>
+            <div>回應延遲：<strong>${item.lastLatencyMs != null ? item.lastLatencyMs + ' ms' : '-'}</strong></div>
+            <div>最後檢查：<strong>${formatHkt(item.lastCheckedAt)}</strong></div>
+            <div>資料來源：<strong>${item.source || '-'}</strong></div>
+          </div>
+          ${item.lastError ? `<div style="color:#fda4af;font-size:0.82rem;">錯誤：${item.lastError}</div>` : ''}
+          <a class="buy-btn" href="${item.productUrl}" target="_blank" rel="noopener noreferrer">
+            ${item.inStock ? '🛒 立即前往搶購！' : '🔗 前往官網商品頁'}
+          </a>
+        `;
+        grid.appendChild(card);
+      }
+
+      const logList = document.getElementById('logList');
+      logList.innerHTML = '';
+      for (const entry of snap.logs || []) {
+        const row = document.createElement('div');
+        row.className = `log-row ${entry.level || 'info'}`;
+        row.innerHTML = `
+          <span class="log-time">${formatHkt(entry.timestamp)}</span>
+          <span>${entry.message}</span>
+        `;
+        logList.appendChild(row);
+      }
+    }
+
+    async function callApi(url, body) {
+      const resp = await fetch(url, {
+        method: 'POST',
+        headers: getHeaders(),
+        body: body ? JSON.stringify(body) : undefined,
+      });
+      const data = await resp.json().catch(() => ({}));
+      if (!resp.ok) {
+        showToast(data.error || `操作失敗 (HTTP ${resp.status})`);
+        return null;
+      }
+      return data;
+    }
+
+    document.getElementById('btnCheckNow').addEventListener('click', async () => {
+      const res = await callApi('/api/check');
+      if (res) showToast('已完成即時檢查');
+    });
+
+    document.getElementById('btnTogglePause').addEventListener('click', async () => {
+      if (!latestSnapshot) return;
+      const endpoint = latestSnapshot.paused ? '/api/resume' : '/api/pause';
+      const res = await callApi(endpoint);
+      if (res) showToast(res.paused ? '已暫停監控' : '已恢復監控');
+    });
+
+    document.getElementById('btnTestTg').addEventListener('click', async () => {
+      const res = await callApi('/api/test-telegram');
+      if (res && res.ok) showToast('✅ 測試 Telegram 訊息已發送！');
+    });
+
+    document.getElementById('intervalSelect').addEventListener('change', async (e) => {
+      const res = await callApi('/api/interval', { intervalMs: Number(e.target.value) });
+      if (res) showToast(`已改為每 ${(res.pollIntervalMs / 1000).toFixed(1)} 秒檢查`);
+    });
+
+    function connectStream() {
+      const es = new EventSource('/api/events');
+      es.onmessage = (ev) => {
+        try {
+          const msg = JSON.parse(ev.data);
+          if (msg.type === 'snapshot' && msg.data) {
+            renderSnapshot(msg.data);
+          }
+        } catch {}
+      };
+      es.onerror = () => {
+        document.getElementById('connDot').className = 'dot offline';
+        document.getElementById('connText').textContent = '重新連線中...';
+      };
+    }
+
+    connectStream();
+  </script>
+</body>
+</html>
